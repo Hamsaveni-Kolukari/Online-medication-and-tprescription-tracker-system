@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Role-Based App</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #000;
+    color: #fff;
+    padding-bottom: 80px; /* space for bottom nav */
+  }
+
+  .container {
+    width: 350px;
+    margin: 100px auto;
+    padding: 30px;
+    background-color: #111;
+    border-radius: 10px;
+    box-shadow: 0 0 10px #0f0;
+    text-align: center;
+  }
+
+  h2 { margin-bottom: 20px; color:#0f0; }
+
+  form input, form select {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    background-color: #222;
+    border: 1px solid #444;
+    color: #fff;
+    border-radius: 5px;
+    appearance: none;
+  }
+
+  form button {
+    width: 100%;
+    padding: 10px;
+    background-color: #0f0;
+    color: #000;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  form button:hover { background-color: #0c0; }
+
+  .page { display: none; padding: 20px; }
+  .page h2 { color:#0f0; }
+
+  nav.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    background-color: #111;
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0;
+    border-top: 1px solid #0f0;
+  }
+  nav.bottom-nav a {
+    color: #fff;
+    text-decoration: none;
+    font-weight: bold;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 14px;
+  }
+  nav.bottom-nav a.active { color: #0f0; }
+  .icon { font-size: 20px; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<!-- Login Form -->
+<div class="container" id="loginBox">
+  <h2>Login</h2>
+  <form id="loginForm">
+    <input type="text" placeholder="Username or Email" required />
+    <input type="password" placeholder="Password" required />
+    <select id="roleSelector" required>
+      <option value="">Select Role</option>
+      <option value="patient">Patient</option>
+      <option value="doctor">Doctor</option>
+      <option value="pharmacist">Pharmacist</option>
+      <option value="admin">Admin</option>
+    </select>
+    <button type="submit">Login</button>
+  </form>
+</div>
+
+<!-- Pages -->
+<div id="pages">
+  <!-- Patient -->
+  <div id="patient-dashboard" class="page"><h2>Patient Dashboard</h2></div>
+  <div id="patient-prescriptions" class="page"><h2>Prescriptions</h2></div>
+  <div id="patient-reminders" class="page"><h2>Reminders</h2></div>
+
+  <!-- Doctor -->
+  <div id="doctor-dashboard" class="page"><h2>Doctor Dashboard</h2></div>
+  <div id="doctor-prescriptions" class="page"><h2>Prescriptions</h2></div>
+  <div id="doctor-reminders" class="page"><h2>Reminders</h2></div>
+  <div id="doctor-profile" class="page"><h2>Doctor Profile</h2></div>
+
+  <!-- Pharmacist -->
+  <div id="pharmacist-dashboard" class="page"><h2>Pharmacist Dashboard</h2></div>
+  <div id="pharmacist-inventory" class="page"><h2>Inventory</h2></div>
+  <div id="pharmacist-orders" class="page"><h2>Orders</h2></div>
+  <div id="pharmacist-profile" class="page"><h2>Pharmacist Profile</h2></div>
+
+  <!-- Admin -->
+  <div id="admin-dashboard" class="page"><h2>Admin Dashboard</h2></div>
+  <div id="admin-analytics" class="page"><h2>Analytics</h2></div>
+  <div id="admin-reports" class="page"><h2>Reports</h2></div>
+  <div id="admin-profile" class="page"><h2>Admin Profile</h2></div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav" id="bottomNav" style="display:none"></nav>
+
+<script>
+  const navConfig = {
+    patient: [
+      {id:"patient-dashboard", label:"Dashboard", icon:"🏠"},
+      {id:"patient-prescriptions", label:"Prescriptions", icon:"💊"},
+      {id:"patient-reminders", label:"Reminders", icon:"⏰"}
+    ],
+    doctor: [
+      {id:"doctor-dashboard", label:"Dashboard", icon:"🏠"},
+      {id:"doctor-prescriptions", label:"Prescriptions", icon:"💊"},
+      {id:"doctor-reminders", label:"Reminders", icon:"⏰"},
+      {id:"doctor-profile", label:"Profile", icon:"👤"}
+    ],
+    pharmacist: [
+      {id:"pharmacist-dashboard", label:"Dashboard", icon:"🏠"},
+      {id:"pharmacist-inventory", label:"Inventory", icon:"📦"},
+      {id:"pharmacist-orders", label:"Orders", icon:"🛒"},
+      {id:"pharmacist-profile", label:"Profile", icon:"👤"}
+    ],
+    admin: [
+      {id:"admin-dashboard", label:"Dashboard", icon:"🏠"},
+      {id:"admin-analytics", label:"Analytics", icon:"📊"},
+      {id:"admin-reports", label:"Reports", icon:"📑"},
+      {id:"admin-profile", label:"Profile", icon:"👤"}
+    ]
+  };
+
+  const loginForm = document.getElementById("loginForm");
+  const loginBox = document.getElementById("loginBox");
+  const bottomNav = document.getElementById("bottomNav");
+
+  loginForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    const role = document.getElementById("roleSelector").value;
+    if(!role){ alert("Select a role"); return; }
+
+    // Hide login, show nav
+    loginBox.style.display="none";
+    bottomNav.style.display="flex";
+
+    // Build nav
+    bottomNav.innerHTML="";
+    navConfig[role].forEach((item,index)=>{
+      const link=document.createElement("a");
+      link.href="#";
+      link.dataset.page=item.id;
+      link.innerHTML=`<span class="icon">${item.icon}</span>${item.label}`;
+      if(index===0) link.classList.add("active");
+      link.addEventListener("click",(ev)=>{
+        ev.preventDefault();
+        document.querySelectorAll("nav.bottom-nav a").forEach(a=>a.classList.remove("active"));
+        link.classList.add("active");
+        showPage(item.id);
+      });
+      bottomNav.appendChild(link);
+    });
+
+    // Show first page by default
+    showPage(navConfig[role][0].id);
+  });
+
+  function showPage(pageId){
+    document.querySelectorAll(".page").forEach(p=>p.style.display="none");
+    const page=document.getElementById(pageId);
+    if(page) page.style.display="block";
+  }
+</script>
+
+</body>
+</html>
